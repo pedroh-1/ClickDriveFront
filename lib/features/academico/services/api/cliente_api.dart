@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 
 import '../regra_academica_exception.dart';
@@ -100,7 +101,9 @@ class ClienteApiAcademico {
     Map<String, String> campos,
   ) => _transmitir(() async {
     final requisicao = http.Request('POST', _uri(caminho))
-      ..followRedirects = false
+      // No navegador, `false` faz o fetch falhar em qualquer redirecionamento;
+      // lá ele é seguido e quem chama lê a página de destino.
+      ..followRedirects = kIsWeb
       ..headers['Accept'] = 'text/html,application/json'
       ..bodyFields = campos;
     return http.Response.fromStream(await _client.send(requisicao));
